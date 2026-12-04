@@ -8,7 +8,7 @@ interface SzablonRaportMiesiacProps {
 
 export default function SzablonRaportMiesiac({ dane }: SzablonRaportMiesiacProps) {
   return (
-    <div className="bg-white text-slate-800 font-sans p-6" style={{ width: "794px", minHeight: "1123px" }}>
+    <div className="bg-white text-slate-800 font-sans p-6" style={{ width: "794px", minHeight: "1122px" }}>
       {/* Nagłówek */}
       <header className="border-b-2 border-slate-900 pb-3 mb-5 flex justify-between items-end">
         <div>
@@ -102,7 +102,7 @@ export default function SzablonRaportMiesiac({ dane }: SzablonRaportMiesiacProps
       <section className="mb-5">
         <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">Lista przeczytanych książek</h2>
         <div className="border border-slate-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left text-xs border-collapse border-b border-slate-200">
             <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 uppercase">
               <tr>
                 <th className="py-2 px-2.5 font-semibold text-center w-8">Lp.</th>
