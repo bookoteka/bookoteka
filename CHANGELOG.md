@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.4
+- Zmiana wyświetlania liczby książek oraz stron na strony głównej na roczne
+- Zmiana wyświetlania danych w wykresach strony głównej z total na roczne
+
 ## v1.0.3
 - Poprawka kosmetyczna raportu miesięcznego
 
