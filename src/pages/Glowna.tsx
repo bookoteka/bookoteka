@@ -1,6 +1,6 @@
 // Strona główna - rout: /
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { baza } from "../db/polaczenie";
 import { gatunki, ksiazki, ksiazkiGatunki } from "../db/schemat";
@@ -60,13 +60,27 @@ export default function Glowna() {
     DOSTEPNE_KOLORY.find((k) => k.odcien === obecnyOdcien) ||
     DOSTEPNE_KOLORY.find((k) => k.id === "indigo")!;
 
-  const iloscKsiazek = listaKsiazek.length;
-  const sumaStron = listaKsiazek.reduce(
+  const obecnyRok = new Date().getFullYear();
+  const ksiazkiZObecnegoRoku = listaKsiazek.filter((ksiazka) =>
+    ksiazka.przeczytanoW?.startsWith(`${obecnyRok}-`)
+  );
+  const iloscKsiazek = ksiazkiZObecnegoRoku.length;
+  const lacznaIloscKsiazek = listaKsiazek.length;
+  const sumaStron = ksiazkiZObecnegoRoku.reduce(
     (suma, ksiazka) => suma + (ksiazka.strony || 0),
     0
   );
+  const lacznaSumaStron = listaKsiazek.reduce(
+    (suma, ksiazka) => suma + (ksiazka.strony || 0),
+    0
+  );
+  const ksiazkiPosortowaneWedlugRoku = [...listaKsiazek].sort((a, b) => {
+    const rokA = a.przeczytanoW?.slice(0, 4) ?? "";
+    const rokB = b.przeczytanoW?.slice(0, 4) ?? "";
+    return rokB.localeCompare(rokA) || b.id - a.id;
+  });
 
-  const daneFormatyMap = listaKsiazek.reduce<Record<string, number>>((acc, ksiazka) => {
+  const daneFormatyMap = ksiazkiZObecnegoRoku.reduce<Record<string, number>>((acc, ksiazka) => {
     const format = ksiazka.formatKsiazki || "Inny";
     acc[format] = (acc[format] || 0) + 1;
     return acc;
@@ -77,7 +91,7 @@ export default function Glowna() {
   }));
   const KOLORY_FORMATOW = aktywnyMotyw.koloryWykresu;
 
-  const daneOcenyMap = listaKsiazek.reduce<Record<string, number>>((acc, ksiazka) => {
+  const daneOcenyMap = ksiazkiZObecnegoRoku.reduce<Record<string, number>>((acc, ksiazka) => {
     const ocena = ksiazka.ocena || "Brak";
     acc[ocena] = (acc[ocena] || 0) + 1;
     return acc;
@@ -122,19 +136,25 @@ export default function Glowna() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
           <span className="text-sm font-medium text-gray-500 uppercase tracking-wider block">
-            Przeczytane książki
+            Przeczytane książki {obecnyRok}
           </span>
           <span className="text-3xl font-extrabold text-primary-600">
             {iloscKsiazek}
+          </span>
+          <span className="block mt-1 text-xs text-gray-500">
+            Łącznie zarejestrowano: {lacznaIloscKsiazek}
           </span>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
           <span className="text-sm font-medium text-gray-500 uppercase tracking-wider block">
-            Suma przeczytanych stron
+            Suma przeczytanych stron {obecnyRok}
           </span>
           <span className="text-3xl font-extrabold text-primary-600">
             {sumaStron.toLocaleString("pl-PL")}
+          </span>
+          <span className="block mt-1 text-xs text-gray-500">
+            Łącznie zarejestrowano stron: {lacznaSumaStron.toLocaleString("pl-PL")}
           </span>
         </div>
       </div>
@@ -142,7 +162,7 @@ export default function Glowna() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-between min-h-70">
           <h3 className="text-base font-semibold text-slate-800 mb-3 text-center">
-            Podział według formatów
+            Podział według formatów {obecnyRok}
           </h3>
           <div className="w-full h-52 flex items-center justify-center">
             {daneFormaty.length > 0 ? (
@@ -177,7 +197,7 @@ export default function Glowna() {
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-between min-h-70">
           <h3 className="text-base font-semibold text-slate-800 mb-3 text-center">
-            Rozkład ocen książek
+            Rozkład ocen książek {obecnyRok}
           </h3>
           <div className="w-full h-52 flex items-center justify-center">
             {daneOceny.length > 0 ? (
@@ -234,7 +254,7 @@ export default function Glowna() {
             Przeczytane książki
           </h2>
           <span className="text-xs font-semibold px-2.5 py-1 bg-indigo-100 text-primary-800 rounded-full">
-            Łącznie: {iloscKsiazek}
+            Łącznie: {lacznaIloscKsiazek}
           </span>
         </div>
 
@@ -253,18 +273,52 @@ export default function Glowna() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {listaKsiazek.map((ksiazka) => (
-                <tr key={ksiazka.id}>
-                  <td className="py-3.5 px-6 text-slate-600 capitalize">{ksiazka.tytul}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.autor}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.jednotomowka ? "" : ksiazka.nazwaSerii}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.formatKsiazki}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.ocena}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.listaGatunkow.join(", ")}</td>
-                  <td className="py-3.5 px-6 text-slate-600">{ksiazka.strony}</td>
-                  <td className="py-3.5 px-6 text-right space-x-2"><Link to={`/ksiazka/${ksiazka.id}`} className="text-primary-600 hover:text-primary-900 font-medium text-xs">Pokaż</Link></td>
-                </tr>
-              ))}
+              {ksiazkiPosortowaneWedlugRoku.map((ksiazka, index) => {
+                const rok = ksiazka.przeczytanoW?.slice(0, 4) ?? "";
+                const poprzedniRok =
+                  index > 0
+                    ? ksiazkiPosortowaneWedlugRoku[index - 1].przeczytanoW?.slice(0, 4) ?? ""
+                    : null;
+
+                return (
+                  <Fragment key={ksiazka.id}>
+                    {rok !== poprzedniRok && (
+                      <tr>
+                        <td colSpan={8} className="pt-3">
+                          <div className="flex items-end">
+                            <span
+                              className="h-0.5 w-6 shrink-0 rounded-full"
+                              style={{ backgroundColor: aktywnyMotyw.kodHex }}
+                            />
+                            <span
+                              className="rounded-t-xl px-4 pt-1.5 pb-0.5 text-xs font-bold leading-none text-white"
+                              style={{
+                                backgroundColor: aktywnyMotyw.kodHex,
+                              }}
+                            >
+                              {rok || "Brak daty"}
+                            </span>
+                            <span
+                              className="h-0.5 flex-1 rounded-full"
+                              style={{ backgroundColor: aktywnyMotyw.kodHex }}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                    <tr>
+                      <td className="py-3.5 px-6 text-slate-600 capitalize">{ksiazka.tytul}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.autor}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.jednotomowka ? "" : ksiazka.nazwaSerii}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.formatKsiazki}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.ocena}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.listaGatunkow.join(", ")}</td>
+                      <td className="py-3.5 px-6 text-slate-600">{ksiazka.strony}</td>
+                      <td className="py-3.5 px-6 text-right space-x-2"><Link to={`/ksiazka/${ksiazka.id}`} className="text-primary-600 hover:text-primary-900 font-medium text-xs">Pokaż</Link></td>
+                    </tr>
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
