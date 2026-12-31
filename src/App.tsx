@@ -1,6 +1,7 @@
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { useEffect } from "react";
 import { zainicjalizujBaze } from "./db/migracje";
+import ToastWersji from "./components/Toast";
 
 // Importy stron
 import Glowna from "./pages/Glowna";
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <MemoryRouter initialEntries={["/"]}>
       <div className="min-h-screen bg-slate-100 text-slate-900">
+        <ToastWersji />
         <Routes>
           <Route path="/" element={<Glowna />} />
           <Route path="/dodaj" element={<Dodaj />} />

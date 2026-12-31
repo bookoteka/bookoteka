@@ -8,6 +8,12 @@ import { ksiazki, ksiazkiGatunki, gatunki } from "../db/schemat";
 export default function Dodaj() {
   const [jednotomowka, setJednotomowka] = useState<boolean>(false)
   const [nazwaSerii, setNazwaSerii] = useState<string>('')
+  const [czyPokazacDateReczna, setCzyPokazacDateReczna] = useState<boolean>(false);
+  const [czyRecznieWybracDate, setCzyRecznieWybracDate] = useState<boolean>(false);
+  const [rokReczny, setRokReczny] = useState<string>(() => String(new Date().getFullYear()));
+  const [miesiacReczny, setMiesiacReczny] = useState<string>(() =>
+    String(new Date().getMonth() + 1).padStart(2, "0"),
+  );
   const [listaGatunkow, setListaGatunkow] = useState<{ id: number; nazwa: string }[]>([]);
   const [wybraneGatunki, setWybraneGatunki] = useState<number[]>([]);
   const [bladWalidacji, setBladWalidacji] = useState<string | null>(null);
@@ -29,6 +35,16 @@ export default function Dodaj() {
       setBladWalidacji("Wybierz przynajmniej jeden gatunek!");
       return;
     }
+    if (
+      czyRecznieWybracDate &&
+      (!/^\d{1,4}$/.test(rokReczny) ||
+        Number(rokReczny) < 1 ||
+        Number(rokReczny) > 9999 ||
+        !miesiacReczny)
+    ) {
+      setBladWalidacji("Podaj poprawny rok i miesiąc przeczytania.");
+      return;
+    }
     setBladWalidacji(null);
     const formularzDane = new FormData(e.currentTarget);
     try {
@@ -40,7 +56,9 @@ export default function Dodaj() {
         nazwaSerii: jednotomowka ? "" : nazwaSerii,
         ocena: formularzDane.get("ocena") as string,
         strony: Number(formularzDane.get("strony")),
-        przeczytanoW: new Date().toISOString()
+        przeczytanoW: czyRecznieWybracDate
+          ? `${rokReczny.padStart(4, "0")}-${miesiacReczny}-14`
+          : new Date().toISOString()
       }).returning({ id: ksiazki.id });
 
       const idKsiazki = wynik[0].id;
@@ -232,6 +250,79 @@ export default function Dodaj() {
           )}
 
           <hr className="border-slate-200 my-4" />
+
+          <div className="pt-2">
+            <button
+              type="button"
+              aria-expanded={czyPokazacDateReczna}
+              aria-controls="reczny-wybor-daty"
+              onClick={() => {
+                if (czyPokazacDateReczna) setCzyRecznieWybracDate(false);
+                setCzyPokazacDateReczna(!czyPokazacDateReczna);
+              }}
+              className="text-xs text-slate-400 hover:text-slate-600 underline cursor-pointer"
+            >
+              {czyPokazacDateReczna
+                ? "Ukryj ręczny wybór daty"
+                : "Chcesz ręcznie wybrać rok i miesiąc?"}
+            </button>
+
+            {czyPokazacDateReczna && (
+              <div id="reczny-wybor-daty" className="mt-3 space-y-3">
+                <label htmlFor="recznie_wybrac_date" className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    id="recznie_wybrac_date"
+                    checked={czyRecznieWybracDate}
+                    onChange={(e) => setCzyRecznieWybracDate(e.target.checked)}
+                  />
+                  Czy chcesz ręcznie wybrać datę?
+                </label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="miesiac_reczny" className="block text-sm text-slate-700">Miesiąc</label>
+                    <select
+                      id="miesiac_reczny"
+                      value={miesiacReczny}
+                      onChange={(e) => setMiesiacReczny(e.target.value)}
+                      disabled={!czyRecznieWybracDate}
+                      required={czyRecznieWybracDate}
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 disabled:bg-slate-100 disabled:text-slate-400"
+                    >
+                      <option value="01">Styczeń</option>
+                      <option value="02">Luty</option>
+                      <option value="03">Marzec</option>
+                      <option value="04">Kwiecień</option>
+                      <option value="05">Maj</option>
+                      <option value="06">Czerwiec</option>
+                      <option value="07">Lipiec</option>
+                      <option value="08">Sierpień</option>
+                      <option value="09">Wrzesień</option>
+                      <option value="10">Październik</option>
+                      <option value="11">Listopad</option>
+                      <option value="12">Grudzień</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="rok_reczny" className="block text-sm text-slate-700">Rok</label>
+                    <input
+                      type="number"
+                      id="rok_reczny"
+                      min="1"
+                      max="9999"
+                      step="1"
+                      value={rokReczny}
+                      onChange={(e) => setRokReczny(e.target.value)}
+                      disabled={!czyRecznieWybracDate}
+                      required={czyRecznieWybracDate}
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 disabled:bg-slate-100 disabled:text-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
             <button
