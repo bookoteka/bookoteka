@@ -1,9 +1,5 @@
 # Changelog
 
-## v1.1.0
-- Dodanie toastów informujących o aktualizacjach
-- Dodanie możliwości ręcznego wybrania wcześniejszej daty przy dodawaniu książki
-
 ## v1.0.3
 - Poprawka kosmetyczna raportu miesięcznego
 
