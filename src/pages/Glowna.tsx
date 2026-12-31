@@ -77,7 +77,9 @@ export default function Glowna() {
   const ksiazkiPosortowaneWedlugRoku = [...listaKsiazek].sort((a, b) => {
     const rokA = a.przeczytanoW?.slice(0, 4) ?? "";
     const rokB = b.przeczytanoW?.slice(0, 4) ?? "";
-    return rokB.localeCompare(rokA) || b.id - a.id;
+    const miesiacA = a.przeczytanoW?.slice(5, 7) ?? "";
+    const miesiacB = b.przeczytanoW?.slice(5, 7) ?? "";
+    return rokB.localeCompare(rokA) || miesiacB.localeCompare(miesiacA) || b.id - a.id;
   });
 
   const daneFormatyMap = ksiazkiZObecnegoRoku.reduce<Record<string, number>>((acc, ksiazka) => {
