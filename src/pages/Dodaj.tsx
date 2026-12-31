@@ -251,22 +251,6 @@ export default function Dodaj() {
 
           <hr className="border-slate-200 my-4" />
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
-            <button
-              type="submit"
-              className="w-full sm:w-auto px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm transition-colors cursor-pointer text-center"
-            >
-              Zapisz książkę
-            </button>
-
-            <Link
-              to="/"
-              className="w-full sm:w-auto px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-center"
-            >
-              Anuluj
-            </Link>
-          </div>
-
           <div className="pt-2">
             <button
               type="button"
@@ -338,6 +322,22 @@ export default function Dodaj() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
+            <button
+              type="submit"
+              className="w-full sm:w-auto px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg shadow-sm transition-colors cursor-pointer text-center"
+            >
+              Zapisz książkę
+            </button>
+
+            <Link
+              to="/"
+              className="w-full sm:w-auto px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition-colors text-center"
+            >
+              Anuluj
+            </Link>
           </div>
         </form>
       </div>
