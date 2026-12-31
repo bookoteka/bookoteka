@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0
+- Dodanie powiadomień o nowych wersjach
+- Dodanie opcji wybrania wcześniejszej daty podczas dodawania książki
+
 ## v1.0.4
 - Zmiana wyświetlania liczby książek oraz stron na strony głównej na roczne
 - Zmiana wyświetlania danych w wykresach strony głównej z total na roczne
